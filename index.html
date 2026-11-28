@@ -39,9 +39,9 @@
     }
 
     .app {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 14px 14px 48px;
+      padding: 14px 14px 56px;
     }
 
     .topbar {
@@ -54,6 +54,7 @@
       border-radius: 16px;
       padding: 12px 14px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -99,7 +100,7 @@
       border-radius: 12px;
       padding: 6px 10px;
       text-align: center;
-      min-width: 58px;
+      min-width: 56px;
     }
 
     .stat-pill strong {
@@ -116,7 +117,7 @@
 
     .modes {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -126,8 +127,8 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
+      padding: 10px 10px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
@@ -147,13 +148,126 @@
       margin-bottom: 12px;
     }
 
+    .card-head-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
     .card-title {
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--muted);
-      margin: 0 0 10px;
+      margin: 0;
+    }
+
+    .active-cat-pill {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .categories-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .cat-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-card:hover {
+      border-color: rgba(14, 165, 233, 0.55);
+      background: rgba(30, 41, 59, 0.92);
+    }
+
+    .cat-card.selected {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .cat-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cat-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.16);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .cat-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .weak-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
+
+    .weak-tag.low {
+      background: var(--red-bg);
+      color: #fca5a5;
+    }
+
+    .weak-tag.mid {
+      background: var(--yellow-bg);
+      color: #fde047;
+    }
+
+    .weak-tag.high {
+      background: var(--green-bg);
+      color: #86efac;
+    }
+
+    .weak-tag.none {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
     }
 
     .clues-grid {
@@ -434,7 +548,7 @@
         <div class="brand-badge">CP</div>
         <div>
           <h1>Clinical Puzzle</h1>
-          <p>Klinik ishoralar orqali dorini top</p>
+          <p id="dbSubtitle">Klinik guruhlar bo‘yicha dori jumboqi</p>
         </div>
       </div>
       <div class="stats-row">
@@ -454,7 +568,10 @@
     </div>
 
     <div class="modes">
-      <button class="mode-btn active" id="modeDailyBtn" onclick="setMode('daily')">
+      <button class="mode-btn active" id="modePlayBtn" onclick="openCategoriesView()">
+        🎮 Play / Guruhlar
+      </button>
+      <button class="mode-btn" id="modeDailyBtn" onclick="setMode('daily')">
         📅 Kunlik jumboq
       </button>
       <button class="mode-btn" id="modePracticeBtn" onclick="setMode('practice')">
@@ -462,32 +579,45 @@
       </button>
     </div>
 
-    <div class="card">
-      <div class="card-title">Klinik ishoralar (har xatoda yangi ishora ochiladi)</div>
-      <div class="clues-grid" id="cluesGrid"></div>
-    </div>
-
-    <div class="card" id="guessCard">
-      <div class="card-title">Dori nomini kiriting (INN yoki savdo nomi)</div>
-      <div class="search-wrap">
-        <div class="input-row">
-          <input
-            type="text"
-            id="drugInput"
-            placeholder="Masalan: Metformin, Enalapril, No-shpa..."
-            autocomplete="off"
-          />
-          <button class="btn" id="submitBtn" onclick="submitGuess()">Tekshir</button>
-        </div>
-        <div class="dropdown" id="dropdown"></div>
+    <div class="card" id="categoriesCard">
+      <div class="card-head-flex">
+        <div class="card-title">Guruhni tanlang (bilimi kam guruhni mustahkamlang)</div>
+        <span class="active-cat-pill" id="selectedCatBadge">Guruh: Barcha guruhlar</span>
       </div>
+      <div class="categories-grid" id="categoriesGrid"></div>
     </div>
 
-    <div id="resultContainer"></div>
+    <div id="gameArea" style="display: none;">
+      <div class="card">
+        <div class="card-head-flex">
+          <div class="card-title">Klinik ishoralar (har xatoda yangi ishora ochiladi)</div>
+          <span class="active-cat-pill" id="gameCatLabel">Barcha guruhlar</span>
+        </div>
+        <div class="clues-grid" id="cluesGrid"></div>
+      </div>
 
-    <div class="card" id="historyCard" style="display: none;">
-      <div class="card-title">Urinishlar tahlili</div>
-      <div id="historyList"></div>
+      <div class="card" id="guessCard">
+        <div class="card-title">Dori nomini kiriting (INN yoki savdo nomi)</div>
+        <div class="search-wrap">
+          <div class="input-row">
+            <input
+              type="text"
+              id="drugInput"
+              placeholder="Masalan: Metformin, Enalapril, No-shpa..."
+              autocomplete="off"
+            />
+            <button class="btn" id="submitBtn" onclick="submitGuess()">Tekshir</button>
+          </div>
+          <div class="dropdown" id="dropdown"></div>
+        </div>
+      </div>
+
+      <div id="resultContainer"></div>
+
+      <div class="card" id="historyCard" style="display: none;">
+        <div class="card-title">Urinishlar tahlili</div>
+        <div id="historyList"></div>
+      </div>
     </div>
   </div>
 
@@ -500,9 +630,18 @@
       tg.expand();
     }
 
+    const CATEGORIES = [
+      { id: "all", name: "Barcha guruhlar", desc: "Aralash klinik bazadan barcha dorilar" },
+      { id: "cardio", name: "Yurak-qon tomir (Kardiologiya)", desc: "Gipertoniya, yurak yetishmovchiligi, lipidlar, antikoagulyantlar" },
+      { id: "antiinfective", name: "Antibiotik va mikroblarga qarshi", desc: "Penitsillinlar, makrolidlar, sefalosporinlar, ftorxinolonlar" },
+      { id: "gi", name: "Gastroenterologiya", desc: "PPI, antatsidlar, spazmolitiklar, gepatoprotektorlar" },
+      { id: "endo_pain", name: "Endokrinologiya, Og‘riq va Nafas", desc: "Diabet, qalqonsimon bez, NSQY, analgetiklar, bronxolitiklar" }
+    ];
+
     const DRUGS = [
       {
         id: "enalapril",
+        category: "cardio",
         inn: "Enalapril",
         aliases: ["Enap", "Berlipril", "Renitec"],
         group: "AAF ingibitori",
@@ -514,6 +653,7 @@
       },
       {
         id: "metformin",
+        category: "endo_pain",
         inn: "Metformin",
         aliases: ["Siofor", "Glucophage", "Bagomet"],
         group: "Biguanid",
@@ -525,6 +665,7 @@
       },
       {
         id: "drotaverin",
+        category: "gi",
         inn: "Drotaverin",
         aliases: ["No-shpa", "Drotaverine"],
         group: "Miotrop spazmolitik",
@@ -536,6 +677,7 @@
       },
       {
         id: "amoxicillin",
+        category: "antiinfective",
         inn: "Amoksitsillin",
         aliases: ["Flemoxin", "Amoxil", "Hiconcil"],
         group: "Penitsillin (beta-laktam)",
@@ -547,6 +689,7 @@
       },
       {
         id: "azithromycin",
+        category: "antiinfective",
         inn: "Azitromitsin",
         aliases: ["Sumamed", "Azitrox", "Zithromax"],
         group: "Makrolid antibiotik",
@@ -558,6 +701,7 @@
       },
       {
         id: "omeprazole",
+        category: "gi",
         inn: "Omeprazol",
         aliases: ["Omez", "Losek", "Ultop"],
         group: "Proton pompa ingibitori (PPI)",
@@ -569,6 +713,7 @@
       },
       {
         id: "ibuprofen",
+        category: "endo_pain",
         inn: "Ibuprofen",
         aliases: ["Nurofen", "Ibufen", "Mig"],
         group: "Nosteroid yallig‘lanishga qarshi vosita (NSQY)",
@@ -580,6 +725,7 @@
       },
       {
         id: "atorvastatin",
+        category: "cardio",
         inn: "Atorvastatin",
         aliases: ["Liprimar", "Atoris", "Torvacard"],
         group: "Statin (GMD-KoA reduktaza ingibitori)",
@@ -588,9 +734,10 @@
         form: "Tabletka",
         highlight: "LDL (‘yomon’ xolesterin) ni sezilarli pasaytiradi; mushak og‘rig‘i (mialgiya) kuzatilishi mumkin",
         note: "Atorvastatin lipid profilini yaxshilash va aterosklerotik asoratlar xavfini kamaytirishda qo‘llaniladi. Mushaklarda og‘riq yoki kuchsizlik bo‘lsa, shifokor ko‘rigi va KFK nazorati muhim."
-      },
+},
       {
         id: "losartan",
+        category: "cardio",
         inn: "Losartan",
         aliases: ["Lorista", "Cozaar", "Losap"],
         group: "ARB (Angiotenzin II retseptorlari blokatori)",
@@ -602,6 +749,7 @@
       },
       {
         id: "bisoprolol",
+        category: "cardio",
         inn: "Bisoprolol",
         aliases: ["Concor", "Biprol", "Coronal"],
         group: "Selektiv beta-1 adrenoblokator",
@@ -613,6 +761,7 @@
       },
       {
         id: "furosemide",
+        category: "cardio",
         inn: "Furosemid",
         aliases: ["Lasix", "Furosemide"],
         group: "Halqali diuretik",
@@ -624,6 +773,7 @@
       },
       {
         id: "paracetamol",
+        category: "endo_pain",
         inn: "Paratsetamol",
         aliases: ["Efferalgan", "Panadol", "Asetaminofen"],
         group: "Analgetik-antipiretik",
@@ -632,32 +782,694 @@
         form: "Tabletka / Suspenziya / Suppazitoriya",
         highlight: "Yallig‘lanishga qarshi ta’siri kuchsiz; yuqori dozalarda jigar uchun toksik",
         note: "Paratsetamol isitma tushirish va og‘riqni kamaytirishda keng qo‘llaniladi. Sutkalik maksimal dozadan oshirish og‘ir gepatotoksiklikka sabab bo‘lishi mumkin."
+      },
+      {
+        id: "amlodipine",
+        category: "cardio",
+        inn: "Amlodipin",
+        aliases: ["Norvasc", "Agen", "Tenox"],
+        group: "Dihidropiridin kalsiy kanallari blokatori",
+        mechanism: "Qon tomir silliq mushaklariga L-tip kalsiy ionlari kirishini bloklab, vazodilatatsiya chaqiradi",
+        indication: "Arterial gipertoniya va vazospastik / barqaror stenokardiya",
+        form: "Tabletka",
+        highlight: "To‘piqlarda shish (edema) va yuz qizarishi kuzatilishi mumkin; uzoq ta’sir etadi",
+        note: "Amlodipin tomirlarni kengaytirib arterial bosimni tushiradi. Kechki payt to‘piqlarda shish paydo bo‘lishi ko‘p uchraydigan nojo‘ya ta’sirdir."
+      },
+      {
+        id: "valsartan",
+        category: "cardio",
+        inn: "Valsartan",
+        aliases: ["Diovan", "Valsacor", "Nortivan"],
+        group: "ARB (Angiotenzin II retseptorlari blokatori)",
+        mechanism: "AT1 retseptorlarini selektiv bloklab, qon tomirlar torayishi va aldosteron sekretsiyasini kamaytiradi",
+        indication: "Arterial gipertoniya, yurak yetishmovchiligi va miokard infarktidan keyingi holat",
+        form: "Tabletka",
+        highlight: "Quruq yo‘tal chaqirmaydi; buyrak funksiyasi va kaliy darajasini kuzatish talab etiladi",
+        note: "Valsartan ARB guruhiga kiradi va yurak yetishmovchiligi hamda gipertoniyada keng qo‘llaniladi. Homiladorlikda mutlaqo mumkin emas."
+      },
+      {
+        id: "indapamide",
+        category: "cardio",
+        inn: "Indapamid",
+        aliases: ["Arifon", "Indap", "Tertensif"],
+        group: "Tiazidga o‘xshash diuretik",
+        mechanism: "Buyrak distal kanalchasida natriy reabsorbsiyasini kamaytiradi va tomir devoriga ta’sir etadi",
+        indication: "Essensial arterial gipertoniya",
+        form: "Tabletka / Retard tabletka",
+        highlight: "Metabolik ta’siri yumshoqroq; gipokalemiya va elektrolit o‘zgarishlari mumkin",
+        note: "Indapamid gipertoniyada yakka holda yoki kombinatsiyalangan sxemalarda (masalan, perindopril bilan) qo‘llaniladi."
+      },
+      {
+        id: "spironolactone",
+        category: "cardio",
+        inn: "Spironolakton",
+        aliases: ["Veroshpiron", "Aldactone"],
+        group: "Aldosteron antagonisti (kaliy tejovchi diuretik)",
+        mechanism: "Aldosteron retseptorlarini raqobatli bloklab, natriy chiqarilishini oshiradi va kaliyni saqlaydi",
+        indication: "Surunkali yurak yetishmovchiligi, assit, giperaldosteronizm",
+        form: "Tabletka / Kapsula",
+        highlight: "Giperkalemiya va erkaklarda ginekomastiya chaqirishi mumkin",
+        note: "Spironolakton yurak yetishmovchiligida o‘lim xavfini kamaytiruvchi asosiy guruhlardan biridir. AAF ingibitori yoki ARB bilan birga qo‘llanganda kaliy darajasi nazorat qilinadi."
+      },
+      {
+        id: "clopidogrel",
+        category: "cardio",
+        inn: "Klopidogrel",
+        aliases: ["Plavix", "Zyllt", "Plagril"],
+        group: "P2Y12 retseptorlari blokatori (antiagregant)",
+        mechanism: "Trombotsitlardagi ADF P2Y12 retseptorlarini qaytarilmas bloklab, agregatsiyani susaytiradi",
+        indication: "O‘tkir koronar sindrom, stentlashdan keyingi terapiya, insult profilaktikasi",
+        form: "Tabletka",
+        highlight: "Qon ketish xavfini oshiradi; CYP2C19 metabolizmi bilan bog‘liq o‘zaro ta’sirlar bo‘lishi mumkin",
+        note: "Klopidogrel ko‘pincha atsetilsalitsil kislota bilan birga ikkilamchi antiagregant terapiyada ishlatiladi. Jarrohlik muolajalaridan oldin shifokor ko‘rsatmasi bilan baholanadi."
+      },
+      {
+        id: "aspirin_cardio",
+        category: "cardio",
+        inn: "Atsetilsalitsil kislota (kardiodoza)",
+        aliases: ["Thrombo ASS", "Cardiomagnyl", "Aspirin Cardio"],
+        group: "Antiagregant (past dozali NSQY)",
+        mechanism: "Trombotsitlarda COX-1 ni atsetillab, tromboksan A2 sintezini bloklaydi",
+        indication: "Yurak-qon tomir asoratlari (infarkt, insult) ikkilamchi profilaktikasi",
+        form: "Ichakda eruvchan tabletka",
+        highlight: "Me’da shilliq qavatini ta’sirlantirishi va qon ketish xavfini oshirishi mumkin",
+        note: "Kardioprotektiv maqsadda odatda past dozalar (75–100 mg) qo‘llaniladi. Oshqozon himoyasi va qon ketish belgilariga e’tibor berish muhim."
+      },
+      {
+        id: "rosuvastatin",
+        category: "cardio",
+        inn: "Rosuvastatin",
+        aliases: ["Crestor", "Rosucard", "Mertenil"],
+        group: "Statin (GMD-KoA reduktaza ingibitori)",
+        mechanism: "Jigarda xolesterin sintezini kuchli ingibitsiya qilib, LDL retseptorlari faolligini oshiradi",
+        indication: "Giperxolesterinemiya va aterosklerotik yurak-qon tomir xavfini kamaytirish",
+        form: "Tabletka",
+        highlight: "LDL ni kuchli kamaytiradi; yuqori dozalarda proteinuriya yoki mialgiya kuzatilishi mumkin",
+        note: "Rosuvastatin yuqori intensivlikdagi statinlar qatoriga kiradi va lipid maqsadlariga erishishda keng qo‘llaniladi."
+      },
+      {
+        id: "warfarin",
+        category: "cardio",
+        inn: "Varfarin",
+        aliases: ["Warfarex", "Marevan"],
+        group: "Bilvosita antikoagulyant (K vitamini antagonisti)",
+        mechanism: "Jigarda K vitaminiga bog‘liq II, VII, IX va X ivish faktorlari sintezini kamaytiradi",
+        indication: "Tromboemboliya profilaktikasi, sun’iy yurak klapanlari, chuqur vena trombozi",
+        form: "Tabletka",
+        highlight: "XNQ (INR) nazorati shart; ovqatdagi K vitamini va ko‘plab dorilar bilan o‘zaro ta’sirlashadi",
+        note: "Varfarin terapevtik oynasi tor bo‘lgan antikoagulyantdir. Doza XNQ ko‘rsatkichiga qarab aniq individual tanlanadi."
+      },
+      {
+        id: "rivaroxaban",
+        category: "cardio",
+        inn: "Rivaroksaban",
+        aliases: ["Xarelto"],
+        group: "To‘g‘ridan-to‘g‘ri Xa faktor ingibitori (DOAK)",
+        mechanism: "Erkin va tromb tarkibidagi Xa ivish faktorini selektiv bloklab, trombin hosil bo‘lishini kamaytiradi",
+        indication: "Noklapanli fibrillyatsiya atriida insult profilaktikasi, TVT va O‘ETA davolash",
+        form: "Tabletka",
+        highlight: "Muntazam XNQ tahlili talab etilmaydi; buyrak funksiyasi va qon ketish xavfi baholanadi",
+        note: "Rivaroksaban DOAK guruhiga kiradi; 15 mg va 20 mg dozalari odatda ovqat bilan qabul qilinadi."
+      },
+      {
+        id: "apixaban",
+        category: "cardio",
+        inn: "Apiksaban",
+        aliases: ["Eliquis"],
+        group: "To‘g‘ridan-to‘g‘ri Xa faktor ingibitori (DOAK)",
+        mechanism: "Xa ivish faktorini qaytarilmas va selektiv ingibitsiya qilib, tromb hosil bo‘lishini oldini oladi",
+        indication: "Fibrillyatsiya atriida insult profilaktikasi, chuqur vena trombozi va o‘pka arteriyasi tromboemboliyasi",
+        form: "Tabletka",
+        highlight: "Kuniga 2 marta ichiladi; yosh, vazn va kreatinin bo‘yicha doza moslashtiriladi",
+        note: "Apiksaban DOAK preparatlari orasida keng qo‘llaniladi; keskin to‘xtatish trombotik xavfni oshirishi mumkin."
+      },
+      {
+        id: "digoxin",
+        category: "cardio",
+        inn: "Digoksin",
+        aliases: ["Digoxin"],
+        group: "Yurak glikozidi",
+        mechanism: "Na+/K+-ATFaza nasosini bloklab, kardiomiotsitlarda kalsiy oshishi orqali musbat inotrop ta’sir beradi",
+        indication: "Surunkali yurak yetishmovchiligi (ayrim holatlarda) va bo‘lmachalar fibrillyatsiyasida tezlikni nazorat qilish",
+        form: "Tabletka / In’yeksiya",
+        highlight: "Terapevtik indeksi tor; gipokalemiya intoksikatsiya xavfini kuchaytiradi",
+        note: "Digoksin intoksikatsiyasida ko‘ngil aynishi, ko‘rish buzilishi (sarg‘ish/yashil tus) va aritmiyalar kuzatilishi mumkin."
+      },
+      {
+        id: "isosorbide_dinitrate",
+        category: "cardio",
+        inn: "Izosorbid dinitrat",
+        aliases: ["Nitrosorbid", "Isoket"],
+        group: "Organik nitrat (vazodilatator)",
+        mechanism: "Azot oksidi (NO) ajralib chiqishi orqali silliq mushaklarda sGMF ni oshirib, venalar va koronar tomirlarni kengaytiradi",
+        indication: "Stenokardiya xurujlari profilaktikasi va surunkali yurak yetishmovchiligi",
+        form: "Tabletka / Sprey",
+        highlight: "Bosh og‘rig‘i (nitratli bosh og‘rig‘i) va FDE-5 ingibitorlari (sildenafil) bilan xavfli o‘zaro ta’sir beradi",
+        note: "Nitratlarni FDE-5 ingibitorlari bilan birga qo‘llash keskin gipotoniya chaqirishi sababli qat’iy taqiqlanadi; tolerantlikning oldini olish uchun nitrat-erkin oraliq saqlanadi."
+      },
+      {
+        id: "metoprolol",
+        category: "cardio",
+        inn: "Metoprolol",
+        aliases: ["Betaloc ZOK", "Egiloc", "Metoprolol"],
+        group: "Selektiv beta-1 adrenoblokator",
+        mechanism: "Yurakdagi beta-1 retseptorlarni bloklab, xronotrop va inotrop ta’sirni kamaytiradi",
+        indication: "Arterial gipertoniya, stenokardiya, aritmiyalar va postinfarkt holat",
+        form: "Tabletka / Retard tabletka",
+        highlight: "Bronxial astmada yuqori dozalarda ehtiyotkorlik talab etadi; birdan bekor qilinmaydi",
+        note: "Metoprolol suksinat (ZOK) shakli sutka davomida bir maromda ta’sir etadi."
+      },
+      {
+        id: "perindopril",
+        category: "cardio",
+        inn: "Perindopril",
+        aliases: ["Prestarium", "Prenessa", "Perineva"],
+        group: "AAF ingibitori",
+        mechanism: "Angiotenzin aylantiruvchi fermentni bloklab, angiotenzin II hosil bo‘lishini kamaytiradi",
+        indication: "Arterial gipertoniya, koronar yurak kasalligi va yurak yetishmovchiligi",
+        form: "Tabletka",
+        highlight: "Quruq yo‘tal va birinchi dozada gipotoniya kuzatilishi mumkin; homiladorlikda taqiqlangan",
+        note: "Perindopril ko‘pincha indapamid yoki amlodipin bilan birgalikda gipertoniyani nazorat qilishda qo‘llaniladi."
+      },
+       {
+        id: "amox_clav",
+        category: "antiinfective",
+        inn: "Amoksitsillin + Klavulan kislota",
+        aliases: ["Augmentin", "Amoxiclav", "Flemoklav Solutab"],
+        group: "Himoyalangan penitsillin (beta-laktam + beta-laktamaza ingibitori)",
+        mechanism: "Amoksitsillin hujayra devorini buzadi, klavulan kislota esa beta-laktamaza fermentini bloklaydi",
+        indication: "Sinusit, otit, pnevmoniya, siydik yo‘llari va teri-yumshoq to‘qima infektsiyalari",
+        form: "Tabletka / Dispergirlanuvchi tabletka / Suspenziya",
+        highlight: "Diareya va yumshoq najas ko‘p uchraydi; ovqat bilan ichish GI nojo‘ya ta’sirni kamaytiradi",
+        note: "Klavulan kislota amoksitsillinni beta-laktamaza parchalashidan himoya qilib, ta’sir spektrini kengaytiradi."
+      },
+      {
+        id: "ceftriaxone",
+        category: "antiinfective",
+        inn: "Seftriakson",
+        aliases: ["Rocephin", "Lendacin", "Azaran"],
+        group: "3-avlod sefalosporin antibiotik",
+        mechanism: "Bakteriya hujayra devori peptidoglikan sintezini bloklab, bakteritsid ta’sir ko‘rsatadi",
+        indication: "Og‘ir pnevmoniya, meningit, sepsis, og‘ir infektsiyalar",
+        form: "In’yeksiya uchun kukun (v/i, v/m)",
+        highlight: "Odatda kuniga 1–2 marta yuboriladi; o‘t pufagida psevdolitiaza (cho‘kma) berishi mumkin",
+        note: "Seftriakson statsionar va shoshilinch klinik amaliyotda eng ko‘p qo‘llaniladigan parenteral sefalosporinlardan biridir."
+      },
+      {
+        id: "cefixime",
+        category: "antiinfective",
+        inn: "Sefiksim",
+        aliases: ["Suprax", "Pancef", "Cefspan"],
+        group: "3-avlod peroral sefalosporin",
+        mechanism: "PBP oqsillariga bog‘lanib, bakteriya hujayra devori sintezini to‘xtatadi",
+        indication: "Faringit/tonzillit, o‘rta otit, bronxit, asoratsiz siydik yo‘llari infektsiyasi",
+        form: "Kapsula / Suspenziya / Dispergirlanuvchi tabletka",
+        highlight: "Ichish uchun qulay 3-avlod sefalosporin; diareya kuzatilishi mumkin",
+        note: "Sefiksim ko‘pincha penitsillinga muqobil yoki ambulator infektsiyalarda buyuriladi."
+      },
+      {
+        id: "ciprofloxacin",
+        category: "antiinfective",
+        inn: "Siprofloksatsin",
+        aliases: ["Ciprinol", "Cifran"],
+        group: "Ftorxinolon antibiotik",
+        mechanism: "DNK-giraza (topoizomeraza II) va topoizomeraza IV ni bloklab, bakteriya DNK replikatsiyasini to‘xtatadi",
+        indication: "Murakkab siydik yo‘llari infektsiyalari, pielonefrit, ayrim ichak va o‘t yo‘llari infektsiyalari",
+        form: "Tabletka / Infuziya eritmasi",
+        highlight: "Pay tendiniti/uzilishi, fotosensibilizatsiya va periferik neyropatiya xavfi bor",
+        note: "Ftorxinolonlar og‘irroq yoki boshqa vositalar mos kelmagan holatlarda qo‘llanadi; paylarda og‘riq sezilsa darhol shifokorga murojaat qilinadi."
+      },
+      {
+        id: "levofloxacin",
+        category: "antiinfective",
+        inn: "Levofloksatsin",
+        aliases: ["Tavanic", "Levolet", "Glevo"],
+        group: "Ftorxinolon antibiotik (respirator faollikka ega)",
+        mechanism: "Bakteriya DNK-giraza va topoizomeraza IV fermentlarini ingibitsiya qilib, bakteritsid ta’sir beradi",
+        indication: "Kasalxonadan tashqari pnevmoniya, sinusit, surunkali bronxit zo‘rayishi, siydik yo‘llari infektsiyalari",
+        form: "Tabletka / Infuziya eritmasi",
+        highlight: "Kundalik 1 marta qabul qilinadi; QT uzayishi va pay xavfiga e’tibor beriladi",
+        note: "Levofloksatsin ofloksatsinning L-izomeri bo‘lib, nafas yo‘llari patogenlariga nisbatan faol."
+      },
+      {
+        id: "doxycycline",
+        category: "antiinfective",
+        inn: "Doksitsiklin",
+        aliases: ["Unidox Solutab", "Vibramycin"],
+        group: "Tetrasiklin antibiotik",
+        mechanism: "Bakteriya 30S ribosoma subbirligiga bog‘lanib, oqsil sintezini bloklaydi",
+        indication: "Atipik pnevmoniya, akne, borrelioz, xlamidioz/mikoplazma infektsiyalari",
+        form: "Kapsula / Dispergirlanuvchi tabletka",
+        highlight: "Fototoksiklik va qizilo‘ngach tirnash xususiyati berishi mumkin; bolalar va homiladorlikda cheklanadi",
+        note: "Doksitsiklin tabletka/kapsulani ko‘p suv bilan va yotishdan oldin emas, tik holatda ichish qizilo‘ngach eroziyasining oldini oladi."
+      },
+      {
+        id: "clarithromycin",
+        category: "antiinfective",
+        inn: "Klaritromitsin",
+        aliases: ["Klacid", "Fromilid"],
+        group: "Makrolid antibiotik",
+        mechanism: "50S ribosoma subbirligiga bog‘lanib, bakteriya oqsil sintezini to‘xtatadi",
+        indication: "Nafas yo‘llari infektsiyalari va H. pylori eradikatsiya sxemalari",
+        form: "Tabletka / Uzaytirilgan ta’sirli tabletka",
+        highlight: "CYP3A4 orqali ko‘plab dorilar (masalan, statinlar, warfarin) darajasini oshirishi mumkin",
+        note: "Klaritromitsin H. pylori ni yo‘qotish sxemalarida PPI va amoksitsillin/metronidazol bilan birga ishlatiladi."
+      },
+      {
+        id: "metronidazole",
+        category: "antiinfective",
+        inn: "Metronidazol",
+        aliases: ["Trichopol", "Flagyl", "Metrogyl"],
+        group: "Nitroimidazol (anaerob va protozoylarga qarshi)",
+        mechanism: "Mikroorganizm ichida tiklanib, DNK zanjirlarini parchalaydi",
+        indication: "Anaerob bakterial infektsiyalar, lyamblioz, trixomoniaz, H. pylori sxemalari",
+        form: "Tabletka / Infuziya / Gel / Vaginal sharcha",
+        highlight: "Og‘izda metall ta’mi va disulfiramsimon reaksiya (alkogol bilan) chaqirishi mumkin",
+        note: "Metronidazol davolash vaqtida va undan keyin kamida 48 soat alkogol iste’mol qilish tavsiya etilmaydi."
+      },
+      {
+        id: "fluconazole",
+        category: "antiinfective",
+        inn: "Flukonazol",
+        aliases: ["Diflucan", "Flucostat", "Mikomax"],
+        group: "Triazol (zamburug‘ga qarshi vosita)",
+        mechanism: "Zamburug‘ hujayra membranasidagi ergosterol sintezi uchun zarur lanosterol 14-alfa-demetilazani bloklaydi",
+        indication: "Kandidozlar (shilliq qavat, vaginal, tizimli) va dermatomikozlar",
+        form: "Kapsula / Tabletka / Eritma",
+        highlight: "Jigar fermentlari va ayrim dorilar bilan o‘zaro ta’sirlashishi mumkin",
+        note: "Flukonazol zamburug‘li infektsiyalarda eng ko‘p buyuriladigan sistemali azol preparatlaridan biridir."
+      },
+      {
+        id: "nitrofurantoin",
+        category: "antiinfective",
+        inn: "Nitrofurantoin",
+        aliases: ["Furadonin", "Furamag"],
+        group: "Nitrofuran (siydik yo‘llari antiseptigi)",
+        mechanism: "Bakteriya ichida faol oraliq mahsulotlarga aylanib, oqsil, DNK va hujayra devoriga zarar yetkazadi",
+        indication: "Asoratsiz o‘tkir sistit (faqat siydik yo‘llarida yuqori konsentratsiya hosil qiladi)",
+        form: "Tabletka / Kapsula",
+        highlight: "Siydikni to‘q sariq/jigarrang tusga bo‘yashi mumkin; buyrak klirensi pasayganda samarasi kamayadi",
+        note: "Nitrofurantoin asosan quyi siydik yo‘llari infektsiyalarida qo‘llanadi, pielonefritda tanlov dorisi emas."
+      },
+      {
+        id: "vancomycin",
+        category: "antiinfective",
+        inn: "Vankomitsin",
+        aliases: ["Vancocin"],
+        group: "Glikopeptid antibiotik",
+        mechanism: "D-Ala-D-Ala oxirgi guruhiga bog‘lanib, hujayra devori polimerizatsiyasini to‘xtatadi",
+        indication: "MRSA (metitsillinga rezistent S. aureus) va og‘ir gram-musbat infektsiyalar",
+        form: "Infuziya uchun kukun / Kapsula (C. difficile uchun)",
+        highlight: "Tez yuborilganda ‘Red man’ infuzion reaksiyasi va nefrotoksiklik xavfi bor",
+        note: "Vankomitsin peroral shaklda so‘rilmaydi, shuning uchun ichakda Clostridioides difficile kolitini davolashda og‘izdan beriladi."
+      },
+      {
+        id: "gentamicin",
+        category: "antiinfective",
+        inn: "Gentamitsin",
+        aliases: ["Garamycin", "Gentamicin"],
+        group: "Aminoglikozid antibiotik",
+        mechanism: "Bakteriya 30S ribosomasiga bog‘lanib, oqsil sintezini buzadi va bakteritsid ta’sir beradi",
+        indication: "Og‘ir gram-manfiy infektsiyalar (ko‘pincha kombinatsiyada) va mahalliy tomchi/malham",
+        form: "In’yeksiya / Ko‘z tomchisi / Malham",
+        highlight: "Nefrotoksik va ototoksik (eshituv/vestibulyar) ta’sir xavfi bor",
+        note: "Aminoglikozidlar qo‘llanganda buyrak funksiyasi va eshitish/muvozanat belgilariga e’tibor beriladi."
+      },
+      {
+        id: "acyclovir",
+        category: "antiinfective",
+        inn: "Atsiklovir",
+        aliases: ["Zovirax", "Acyclovir"],
+        group: "Virusga qarshi nukleozid analogi",
+        mechanism: "Virusli timidinkinaza tomonidan faollashtirilib, virus DNK polimerazasini zanjir uzilishi orqali bloklaydi",
+        indication: "Herpes simplex, Herpes zoster (o‘rab oluvchi temiratki) va suvchechak",
+        form: "Tabletka / Krem / Ko‘z malhami / In’yeksiya",
+        highlight: "Toshma boshlanganidan keyin iloji boricha erta (72 soat ichida) boshlansa samaraliroq",
+        note: "Atsiklovir terapiyasida yetarli suyuqlik ichish buyrak kanalchalarida kristallanish xavfini kamaytiradi."
+      },
+      {
+        id: "pantoprazole",
+        category: "gi",
+        inn: "Pantoprazol",
+        aliases: ["Controloc", "Nolpaza", "Pulcet"],
+        group: "Proton pompa ingibitori (PPI)",
+        mechanism: "Parietal hujayralardagi H+/K+-ATFaza pompasini qaytarilmas bloklaydi",
+        indication: "Eroziv ezofagit, GERB, yarali kasallik, Zollinger-Ellison sindromi",
+        form: "Ichakda eruvchan tabletka / In’yeksiya",
+        highlight: "Klopidogrel bilan o‘zaro ta’siri boshqa ayrim PPIlarga nisbatan kamroq o‘rganilgan",
+        note: "Pantoprazol statsionar sharoitda vena ichiga yuborish shakli ham mavjudligi bilan qulay."
+      },
+      {
+        id: "esomeprazole",
+        category: "gi",
+        inn: "Ezomeprazol",
+        aliases: ["Nexium", "Emanera", "Nexpro"],
+        group: "Proton pompa ingibitori (PPI — S-izomer)",
+        mechanism: "Me’da kislota sekretsiyasini H+/K+-ATFaza ni bloklash orqali kuchli bostiradi",
+        indication: "GERB, oshqozon-ichak yarasi, H. pylori eradikatsiyasi, NSQY gastropatiya",
+        form: "Kapsula / Tabletka / Granula",
+        highlight: "Kislota nazorati barqaror; odatda nonushtadan 30–60 daqiqa oldin qabul qilinadi",
+        note: "Ezomeprazol omeprazolning S-enantiomeri bo‘lib, kislotaga bog‘liq kasalliklarda keng qo‘llaniladi."
+      },
+      {
+        id: "domperidone",
+        category: "gi",
+        inn: "Domperidon",
+        aliases: ["Motilium", "Domrid"],
+        group: "Periferik D2-retseptorlari antagonisti (prokinetik)",
+        mechanism: "Oshqozon-ichak harakatini kuchaytiradi va xemoretseptor trigger zonasiga ta’sir etadi",
+        indication: "Ko‘ngil aynishi, qayt qilish, me’da bo‘shashining sekinlashishi",
+        form: "Tabletka / Suspenziya",
+        highlight: "Gematoensefalik to‘siqdan yomon o‘tadi; QT uzayishi va prolaktin oshishi mumkin",
+        note: "Domperidon qisqa muddat va minimal samarali dozada qo‘llanishi tavsiya etiladi."
+      },
+      {
+        id: "loperamide",
+        category: "gi",
+        inn: "Loperamid",
+        aliases: ["Imodium", "Loperamide"],
+        group: "Periferik opioid retseptorlari agonisti (diareyaga qarshi)",
+        mechanism: "Ichak devoridagi opioid retseptorlarga ta’sir qilib, peristaltikani kamaytiradi va sfinkter tonusini oshiradi",
+        indication: "O‘tkir va surunkali nospetsifik diareya",
+        form: "Kapsula / Tabletka",
+        highlight: "Yuqori isitma, qonli najas yoki bakterial invaziv diareyada qo‘llanilmaydi",
+        note: "Diareyada birinchi navbatda regidratatsiya (suyuqlik va elektrolit o‘rnini bosish) muhim."
+      },
+      {
+        id: "ursodeoxycholic_acid",
+        category: "gi",
+        inn: "Ursodeoksixol kislota (UDXK)",
+        aliases: ["Ursofalk", "Ursosan"],
+        group: "O‘t kislotasi preparati (gepatobiliar)",
+        mechanism: "Xolesterin sekretsiyasini kamaytiradi, o‘t oqimini yaxshilaydi va gepatotsitlarni himoya qiladi",
+        indication: "Xolesterinli o‘t toshlari, birlamchi biliar xolangit, xolestatik holatlar",
+        form: "Kapsula / Suspenziya",
+        highlight: "Ko‘pincha kechqurun bir dozada ichiladi; diareya kuzatilishi mumkin",
+        note: "UDXK rentgen-negativ (xolesterinli) toshlarda uzoq muddatli sxemalarda qo‘llaniladi."
+      },
+      {
+        id: "bismuth_subcitrate",
+        category: "gi",
+        inn: "Vismut subtsitrat",
+        aliases: ["De-Nol", "Ulcavis"],
+        group: "Gastroprotektor / Vismut birikmasi",
+        mechanism: "Yara yuzasida himoya plyonka hosil qiladi, pepsin faolligini kamaytiradi va H. pylori ga qarshi ta’sir etadi",
+        indication: "Gastrit, me’da va 12 barmoq ichak yarasi, H. pylori sxemalari",
+        form: "Tabletka",
+        highlight: "Najashni qora rangga bo‘yaydi (bu normal holat); sut va antatsidlar bilan bir vaqtda ichilmaydi",
+        note: "Vismut preparatlari uzoq muddat uzluksiz qo‘llanilmaydi."
+      },
+      {
+        id: "almagel",
+        category: "gi",
+        inn: "Magniy gidroksid + Alyuminiy gidroksid",
+        aliases: ["Maalox", "Almagel", "Gaviscon"],
+        group: "Antatsid / Alginat vosita",
+        mechanism: "Me’da xlorid kislotasini tez neytrallaydi va shilliq qavatni himoya qiladi",
+        indication: "Jig‘ildon qaynashi, gastrit, dispepsiya, kislota bilan bog‘liq og‘riq",
+        form: "Suspenziya / Chaynaladigan tabletka",
+        highlight: "Boshqa dorilar (antibiotiklar, temir, levotiroksin) so‘rilishini kamaytirishi mumkin",
+        note: "Boshqa dorilar bilan orasida kamida 2 soat interval saqlash maqsadga muvofiq."
+      },
+      {
+        id: "lactulose",
+        category: "gi",
+        inn: "Laktuloza",
+        aliases: ["Dufalac", "Normase", "Portalac"],
+        group: "Osmotik surg‘i vosita (disaxarid)",
+        mechanism: "Yo‘g‘on ichakda bakteriyalar ta’sirida kislotalarga parchalanib, osmotik bosim va peristaltikani oshiradi",
+        indication: "Surunkali qabziyat, najasni yumshatish, jigar ensefalopatiyasi",
+        form: "Sirop / Paket",
+        highlight: "Dastlabki kunlarda meteorizm va qorinda dam bo‘lish kuzatilishi mumkin",
+        note: "Laktuloza yetarli suyuqlik ichish bilan birga yaxshi samara beradi."
+      },
+      {
+        id: "mebeverine",
+        category: "gi",
+        inn: "Mebeverin",
+        aliases: ["Duspatalin", "Niaspam"],
+        group: "Miotrop spazmolitik",
+        mechanism: "Ichak silliq mushaklarida natriy kanallarini bloklab, gipermotorik spazmni bartaraf etadi",
+        indication: "Ta’sirlangan ichak sindromi (IBS) va ichak spazmlari",
+        form: "Kapsula (uzaytirilgan ta’sirli) / Tabletka",
+        highlight: "Antixolinergik ta’sirsiz; odatda ovqatdan 20 daqiqa oldin ichiladi",
+        note: "Mebeverin ichak peristaltikasini to‘liq to‘xtatmasdan spazmni kamaytirishga qaratilgan."
+      },
+       {
+        id: "pancreatin",
+        category: "gi",
+        inn: "Pankreatin",
+        aliases: ["Mezim", "Creon", "Festal"],
+        group: "Ferment preparati (ekzokrin pankreatik)",
+        mechanism: "Lipaza, amilaza va proteaza fermentlari orqali oqsillar, yog‘lar va uglevodlar hazmini yaxshilaydi",
+        indication: "Me’da osti bezi ekzokrin yetishmovchiligi, fermentativ dispepsiya",
+        form: "Kapsula / Tabletka",
+        highlight: "Ovqat vaqtida yoki undan darhol keyin ichiladi; mikrogranulalar chaynalmaydi",
+        note: "Yaxshi samara uchun fermentni ovqatlanish jarayoniga mos qabul qilish muhim."
+      },
+      {
+        id: "ondansetron",
+        category: "gi",
+        inn: "Ondansetron",
+        aliases: ["Zofran", "Setronon"],
+        group: "5-HT3 (serotonin) retseptorlari antagonisti (qususga qarshi)",
+        mechanism: "Markaziy va periferik 5-HT3 retseptorlarini bloklab, ko‘ngil aynishi va qayt qilishni bartaraf etadi",
+        indication: "Kimyoterapiya, nur terapiyasi va operatsiyadan keyingi ko‘ngil aynishi/qayt qilish",
+        form: "Tabletka / In’yeksiya",
+        highlight: "Qabziyat, bosh og‘rig‘i va ayrim hollarda QT uzayishi kuzatilishi mumkin",
+        note: "Ondansetron kuchli antiemetik bo‘lib, ko‘pincha onkologik va postoperativ holatlarda qo‘llaniladi."
+      },
+      {
+        id: "simethicone",
+        category: "gi",
+        inn: "Simetikon",
+        aliases: ["Espumizan", "Bobotik"],
+        group: "Ko‘pik so‘ndiruvchi (gazga qarshi vosita)",
+        mechanism: "Me’da-ichakdagi gaz pufakchalarining sirt tarangligini kamaytirib, ularni birlashtiradi va chiqarilishini osonlashtiradi",
+        indication: "Meteorizm, gaz to‘planishi, chaqaloq sanchig‘i, endoskopiya/UZI tayyorgarligi",
+        form: "Kapsula / Emulsiya / Tomchi",
+        highlight: "Organizmda so‘rilmaydi; xavfsizlik profili juda yuqori",
+        note: "Simetikon gaz pufakchalarini yorib, shilliq qavatdagi bosim va diskomfortni kamaytiradi."
+      },
+      {
+        id: "levothyroxine",
+        category: "endo_pain",
+        inn: "Levotiroksin natriy",
+        aliases: ["L-Thyroxin", "Euthyrox"],
+        group: "Qalqonsimon bez gormoni (T4)",
+        mechanism: "Endogen tiroksin o‘rnini bosib, moddalar almashinuvi, o‘sish va rivojlanishni normallashtiradi",
+        indication: "Gipotireoz, eutireoid buqoq",
+        form: "Tabletka",
+        highlight: "Ertalab och qoringa, nonushtadan 30–60 daqiqa oldin suv bilan ichiladi",
+        note: "Temir, kalsiy va antatsidlar levotiroksin so‘rilishini kamaytirishi mumkin; ularni kamida 4 soat farq bilan qabul qilish tavsiya etiladi."
+      },
+      {
+        id: "empagliflozin",
+        category: "endo_pain",
+        inn: "Empagliflozin",
+        aliases: ["Jardiance"],
+        group: "SGLT2 ingibitori (gliflozin)",
+        mechanism: "Buyrak proksimal kanalchasida glyukoza va natriy reabsorbsiyasini bloklab, glyukozuriya chaqiradi",
+        indication: "2-tip qandli diabet, surunkali yurak yetishmovchiligi, surunkali buyrak kasalligi",
+        form: "Tabletka",
+        highlight: "Genital zamburug‘li infektsiyalar va degidratatsiya xavfi bor; gipoglikemiya kam uchraydi",
+        note: "Empagliflozin diabetdan tashqari yurak yetishmovchiligi va buyrak himoyasida ham keng qo‘llaniladi."
+      },
+      {
+        id: "gliclazide",
+        category: "endo_pain",
+        inn: "Gliklazid",
+        aliases: ["Diabeton MR", "Gliclada"],
+        group: "Sulfonilmochevina hosilasi (insulin sekretagogi)",
+        mechanism: "Me’da osti bezi beta-hujayralaridagi K-ATP kanallarini yopib, insulin ajralishini rag‘batlantiradi",
+        indication: "2-tip qandli diabet",
+        form: "Modifikatsiyalangan ajralishli tabletka (MR)",
+        highlight: "Gipoglikemiya va vazn oshishi xavfi bor; ovqatni o‘tkazib yubormaslik muhim",
+        note: "Sulfonilmochevina preparatlari insulin sekretsiyasini kuchaytirgani sababli gipoglikemiya belgilarini bilish zarur."
+      },
+      {
+        id: "diclofenac",
+        category: "endo_pain",
+        inn: "Diklofenak",
+        aliases: ["Voltaren", "Diklak", "Olfen"],
+        group: "Nosteroid yallig‘lanishga qarshi vosita (NSQY)",
+        mechanism: "COX-1 va COX-2 ni ingibitsiya qilib, prostaglandin sintezini kamaytiradi",
+        indication: "Artrit, artralgiya, bel/bo‘g‘im og‘riqlari, operatsiyadan keyingi og‘riq",
+        form: "Tabletka / In’yeksiya / Gel / Suppazitoriya",
+        highlight: "GI asoratlar va yurak-qon tomir xavfi bor; eng past samarali dozada va qisqa muddat qo‘llanadi",
+        note: "Diklofenak yallig‘lanishga qarshi kuchli ta’sirga ega, biroq GI va kardiovaskulyar risklarni hisobga olib ehtiyotkorlik bilan tanlanadi."
+      },
+      {
+        id: "meloxicam",
+        category: "endo_pain",
+        inn: "Meloksikam",
+        aliases: ["Movalis", "Amelotex", "Melox"],
+        group: "NSQY (COX-2 ga nisbatan afzalroq selektiv)",
+        mechanism: "Prostaglandin sintezini susaytirib, og‘riq va yallig‘lanishni kamaytiradi",
+        indication: "Osteoartroz, revmatoid artrit, ankilozlovchi spondilit",
+        form: "Tabletka / In’yeksiya",
+        highlight: "Kuniga 1 marta qo‘llanadi; GI himoya va buyrak/bosim nazorati muhim",
+        note: "Meloksikam tayanch-harakat tizimi surunkali yallig‘lanish og‘riqlarida keng ishlatiladi."
+      },
+      {
+        id: "ketorolac",
+        category: "endo_pain",
+        inn: "Ketorolak",
+        aliases: ["Ketorol", "Ketanov"],
+        group: "Kuchli analgetik NSQY",
+        mechanism: "Periferik prostaglandin sintezini kuchli bloklab, og‘riqni kamaytiradi",
+        indication: "O‘rtacha va kuchli o‘tkir og‘riq (qisqa muddatga)",
+        form: "Tabletka / In’yeksiya",
+        highlight: "5 kundan ortiq qo‘llash tavsiya etilmaydi; oshqozon-ichak qon ketishi va buyrak ta’siri xavfi bor",
+        note: "Ketorolak analgetik ta’siri kuchli bo‘lsa-da, uzoq muddatli terapiya uchun mo‘ljallanmagan."
+      },
+      {
+        id: "nimesulide",
+        category: "endo_pain",
+        inn: "Nimesulid",
+        aliases: ["Nimesil", "Nise"],
+        group: "Sulfonanilid NSQY",
+        mechanism: "COX-2 ni ingibitsiya qilib, yallig‘lanish mediatorlari va og‘riqni kamaytiradi",
+        indication: "O‘tkir og‘riq, dismenoreya, tayanch-harakat tizimi og‘riqlari",
+        form: "Granula (suspenziya uchun) / Tabletka / Gel",
+        highlight: "Gepatotoksiklik xavfi sababli qisqa kurs va minimal dozada qo‘llanadi",
+        note: "Jigar fermentlari o‘zgarishi yoki jigar kasalliklari bor bemorlarda ehtiyotkorlik talab etadi."
+      },
+      {
+        id: "salbutamol",
+        category: "endo_pain",
+        inn: "Salbutamol",
+        aliases: ["Ventolin"],
+        group: "Qisqa ta’sir etuvchi beta-2 agonist (SABA)",
+        mechanism: "Bronx silliq mushaklaridagi beta-2 retseptorlarni rag‘batlantirib, sAMF ni oshiradi va bronxlarni kengaytiradi",
+        indication: "Bronxial astma xurujini bartaraf etish, bronxospazm",
+        form: "Dozirovkalangan aerozol (MDI) / Nebulizer eritmasi",
+        highlight: "Tremor (qo‘l titrashi) va taxikardiya chaqirishi mumkin; tez yordam ingalyatori",
+        note: "Salbutamol bronxospazmni tezda bartaraf etadi; doimiy boshqaruv terapiyasida yallig‘lanishga qarshi vositalar bilan baholanadi."
+      },
+      {
+        id: "budesonide_inh",
+        category: "endo_pain",
+        inn: "Budesonid (ingalyatsion)",
+        aliases: ["Pulmicort"],
+        group: "Ingalyatsion glyukokortikosteroid (IKS)",
+        mechanism: "Bronx shilliq qavatida yallig‘lanish hujayralari va mediatorlarini kamaytiradi",
+        indication: "Bronxial astma bazis terapiyasi, bronxit/krup (nebulizerda)",
+        form: "Nebulizer suspenziyasi / Ingalyator",
+        highlight: "Ingalyatsiyadan keyin og‘izni chayish og‘iz kandidozi va ovoz xirillashini kamaytiradi",
+        note: "Budesonid nafas yo‘llaridagi surunkali yallig‘lanishni nazorat qilishda asosiy vositalardan biridir."
+      },
+      {
+        id: "montelukast",
+        category: "endo_pain",
+        inn: "Montelukast",
+        aliases: ["Singulair", "Montelar"],
+        group: "Leykotriyen retseptorlari antagonisti (CysLT1)",
+        mechanism: "Bronxokonstriksiya va yallig‘lanish chaqiruvchi sisteinil leykotriyenlar ta’sirini bloklaydi",
+        indication: "Bronxial astma qo‘shimcha terapiyasi, allergik rinit, jismoniy zo‘riqish bronxospazmi",
+        form: "Tabletka / Chaynaladigan tabletka",
+        highlight: "Odatda kechqurun qabul qilinadi; kayfiyat/uyqu o‘zgarishlariga e’tibor beriladi",
+        note: "Montelukast o‘tkir astma xurujini tez to‘xtatuvchi dori emas, profilaktik/bazis sxemalarda ishlatiladi."
+      },
+      {
+        id: "cetirizine",
+        category: "endo_pain",
+        inn: "Setirizin",
+        aliases: ["Zyrtec", "Cetrin"],
+        group: "2-avlod H1-gistamin retseptorlari blokatori (antigistamin)",
+        mechanism: "Periferik H1 retseptorlarni bloklab, gistamin chaqirgan qichishish, shish va allergik belgilarni kamaytiradi",
+        indication: "Allergik rinit, eshakemi (urtikariya), allergik qichishish",
+        form: "Tabletka / Tomchi / Sirop",
+        highlight: "1-avlodga nisbatan kamroq uyquchanlik beradi, ammo ayrimlarda uyquchanlik bo‘lishi mumkin",
+        note: "Setirizin allergik simptomlarni kun davomida nazorat qilishda keng qo‘llaniladi."
+      },
+      {
+        id: "prednisolone",
+        category: "endo_pain",
+        inn: "Prednizolon",
+        aliases: ["Prednisolone"],
+        group: "Sistemali glyukokortikosteroid (GKS)",
+        mechanism: "Gen transkripsiyasi darajasida yallig‘lanishga qarshi oqsillarni oshirib, yallig‘lanish va immun javobni bostiradi",
+        indication: "Og‘ir allergik holatlar, autoimmun kasalliklar, astma zo‘rayishi, yallig‘lanish",
+        form: "Tabletka / In’yeksiya",
+        highlight: "Uzoq muddat ichilganda birdan to‘xtatilmaydi (buyrak usti bezi yetishmovchiligi xavfi); qon bosimi, qand va suyak nazorati muhim",
+        note: "Prednizolon dozasi uzoq kurslardan keyin bosqichma-bosqich kamaytiriladi."
+      },
+      {
+        id: "insulin_glargine",
+        category: "endo_pain",
+        inn: "Insulin glargin",
+        aliases: ["Lantus", "Toujeo"],
+        group: "Bazal uzoq ta’sir etuvchi insulin analogi",
+        mechanism: "Insulin retseptorlariga bog‘lanib, to‘qimalarda glyukoza o‘zlashtirilishini oshiradi va jigarda glyukoza ishlab chiqarilishini kamaytiradi",
+        indication: "1-tip va 2-tip qandli diabetda bazal glikemik nazorat",
+        form: "In’yeksiya uchun eritma (shprits-ruchka)",
+        highlight: "Cho‘qqisizroq bazal profil beradi; gipoglikemiya xavfi va in’yeksiya texnikasi nazorat qilinadi",
+        note: "Insulin glargin odatda kunning ma’lum bir vaqtida teri ostiga yuboriladi."
       }
     ];
 
     const MAX_TRIES = 6;
-    const STORAGE_KEY = "clinical_puzzle_state_v1";
+    const STORAGE_KEY = "clinical_puzzle_state_v2";
 
     let state = loadState();
-    let currentMode = "daily";
+    let currentMode = "categories";
+    let selectedCategory = state.selectedCategory || "all";
     let activeTarget = null;
-    let gameStatus = "playing"; // playing | won | lost
+    let gameStatus = "playing";
     let attempts = [];
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { streak: 0, wins: 0, dailySolvedDate: null, dailyAttempts: [], dailyStatus: "playing" };
-        return JSON.parse(raw);
+        if (!raw) {
+          return {
+            streak: 0,
+            wins: 0,
+            selectedCategory: "all",
+            dailyDate: null,
+            dailyAttempts: [],
+            dailyStatus: "playing",
+            catStats: {}
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          streak: parsed.streak || 0,
+          wins: parsed.wins || 0,
+          selectedCategory: parsed.selectedCategory || "all",
+          dailyDate: parsed.dailyDate || null,
+          dailyAttempts: parsed.dailyAttempts || [],
+          dailyStatus: parsed.dailyStatus || "playing",
+          catStats: parsed.catStats || {}
+        };
       } catch {
-        return { streak: 0, wins: 0, dailySolvedDate: null, dailyAttempts: [], dailyStatus: "playing" };
+        return {
+          streak: 0,
+          wins: 0,
+          selectedCategory: "all",
+          dailyDate: null,
+          dailyAttempts: [],
+          dailyStatus: "playing",
+          catStats: {}
+        };
       }
     }
-
+    
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
+    }
+
+    function getCategoryPool(catId) {
+      if (!catId || catId === "all") return DRUGS;
+      return DRUGS.filter((d) => d.category === catId);
+    }
+
+    function getCategoryTitle(catId) {
+      const found = CATEGORIES.find((c) => c.id === catId);
+      return found ? found.name : "Barcha guruhlar";
     }
 
     function getTodayKey() {
@@ -666,27 +1478,54 @@
     }
 
     function getDailyDrug() {
-      const key = getTodayKey();
+      const pool = getCategoryPool(selectedCategory);
+      const key = `${getTodayKey()}_${selectedCategory}`;
       let hash = 0;
       for (let i = 0; i < key.length; i++) {
         hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
       }
-      return DRUGS[hash % DRUGS.length];
+      return pool[hash % pool.length];
     }
 
     function pickRandomDrug(excludeId = null) {
-      const pool = excludeId ? DRUGS.filter((d) => d.id !== excludeId) : DRUGS;
-      return pool[Math.floor(Math.random() * pool.length)];
+      const pool = getCategoryPool(selectedCategory);
+      const filtered = excludeId && pool.length > 1 ? pool.filter((d) => d.id !== excludeId) : pool;
+      return filtered[Math.floor(Math.random() * filtered.length)];
+    }
+
+    function openCategoriesView() {
+      currentMode = "categories";
+      updateModeButtons();
+      renderCategories();
+      renderStats();
+      document.getElementById("categoriesCard").style.display = "block";
+      document.getElementById("gameArea").style.display = "none";
+    }
+
+    function selectCategoryAndStart(catId) {
+      selectedCategory = catId;
+      state.selectedCategory = catId;
+      saveState();
+      setMode("practice");
+      showToast(`Guruh: ${getCategoryTitle(catId)}`);
     }
 
     function setMode(mode) {
       currentMode = mode;
-      document.getElementById("modeDailyBtn").classList.toggle("active", mode === "daily");
-      document.getElementById("modePracticeBtn").classList.toggle("active", mode === "practice");
+      updateModeButtons();
+
+      document.getElementById("categoriesCard").style.display = mode === "categories" ? "block" : "none";
+      document.getElementById("gameArea").style.display = mode === "categories" ? "none" : "block";
+
+      if (mode === "categories") {
+        renderCategories();
+        renderStats();
+        return;
+      }
 
       if (mode === "daily") {
         activeTarget = getDailyDrug();
-        const today = getTodayKey();
+        const today = `${getTodayKey()}_${selectedCategory}`;
         if (state.dailyDate === today) {
           attempts = state.dailyAttempts || [];
           gameStatus = state.dailyStatus || "playing";
@@ -708,12 +1547,57 @@
       renderAll();
     }
 
+    function updateModeButtons() {
+      document.getElementById("modePlayBtn").classList.toggle("active", currentMode === "categories");
+      document.getElementById("modeDailyBtn").classList.toggle("active", currentMode === "daily");
+      document.getElementById("modePracticeBtn").classList.toggle("active", currentMode === "practice");
+    }
+
+    function getCatPerformance(catId) {
+      const st = state.catStats[catId] || { played: 0, won: 0, wrongGuesses: 0 };
+      if (!st.played) {
+        return { label: "Hali sinov o‘tkazilmagan", cls: "none", detail: "0 o‘yin" };
+      }
+      const rate = Math.round((st.won / st.played) * 100);
+      if (rate < 50) {
+        return { label: `Zaif zona (${rate}%) — mustahkamlang`, cls: "low", detail: `${st.won}/${st.played} yutuq` };
+      }
+      if (rate < 80) {
+        return { label: `O‘rtacha (${rate}%)`, cls: "mid", detail: `${st.won}/${st.played} yutuq` };
+      }
+      return { label: `Yaxshi (${rate}%)`, cls: "high", detail: `${st.won}/${st.played} yutuq` };
+    }
+
+    function renderCategories() {
+      document.getElementById("selectedCatBadge").textContent = `Guruh: ${getCategoryTitle(selectedCategory)}`;
+      const grid = document.getElementById("categoriesGrid");
+      grid.innerHTML = CATEGORIES.map((cat) => {
+        const count = getCategoryPool(cat.id).length;
+        const perf = getCatPerformance(cat.id);
+        const isSelected = selectedCategory === cat.id;
+        return `
+          <button class="cat-card ${isSelected ? "selected" : ""}" onclick="selectCategoryAndStart('${cat.id}')">
+            <div class="cat-top">
+              <div class="cat-name">${cat.name}</div>
+              <span class="cat-count">${count} ta dori</span>
+            </div>
+            <div style="font-size:12px; color:#cbd5e1;">${cat.desc}</div>
+            <div class="cat-meta">
+              <span class="weak-tag ${perf.cls}">${perf.label}</span>
+              <span>${perf.detail}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
     function getUnlockedClueCount() {
       if (gameStatus !== "playing") return 5;
       return Math.min(5, 2 + attempts.length);
     }
 
     function renderClues() {
+      document.getElementById("gameCatLabel").textContent = getCategoryTitle(selectedCategory);
       const unlocked = getUnlockedClueCount();
       const clues = [
         { label: "1. Farmakologik guruh", val: activeTarget.group },
@@ -767,6 +1651,19 @@
       });
     }
 
+    function recordCategoryResult(won) {
+      const keys = ["all"];
+      if (activeTarget.category && activeTarget.category !== "all") {
+        keys.push(activeTarget.category);
+      }
+      keys.forEach((k) => {
+        if (!state.catStats[k]) state.catStats[k] = { played: 0, won: 0, wrongGuesses: 0 };
+        state.catStats[k].played += 1;
+        if (won) state.catStats[k].won += 1;
+        state.catStats[k].wrongGuesses += attempts.filter((a) => !a.isExact).length;
+      });
+    }
+
     function submitGuess() {
       if (gameStatus !== "playing") return;
       const input = document.getElementById("drugInput");
@@ -791,17 +1688,19 @@
         gameStatus = "won";
         state.wins += 1;
         state.streak += 1;
+        recordCategoryResult(true);
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       } else if (attempts.length >= MAX_TRIES) {
         gameStatus = "lost";
         state.streak = 0;
+        recordCategoryResult(false);
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
       } else {
         if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
       }
 
       if (currentMode === "daily") {
-        state.dailyDate = getTodayKey();
+        state.dailyDate = `${getTodayKey()}_${selectedCategory}`;
         state.dailyAttempts = attempts;
         state.dailyStatus = gameStatus;
       }
@@ -837,8 +1736,9 @@
             <strong>Klinik eslatma:</strong> ${activeTarget.note}
           </div>
           <div class="actions-row">
-            <button class="btn btn-green" onclick="shareResult()">📤 Natijani ulashish</button>
-            <button class="btn btn-secondary" onclick="setMode('practice')">🧪 Yangi mashq dorisi</button>
+            <button class="btn btn-green" onclick="setMode('practice')">🧪 Keyingi dori</button>
+            <button class="btn btn-secondary" onclick="openCategoriesView()">📚 Guruhlarni ko‘rish</button>
+            <button class="btn btn-secondary" onclick="shareResult()">📤 Natijani ulashish</button>
           </div>
         </div>
       `;
@@ -878,6 +1778,7 @@
     }
 
     function renderStats() {
+      document.getElementById("dbSubtitle").textContent = `${DRUGS.length} ta dori • ${getCategoryTitle(selectedCategory)}`;
       document.getElementById("statStreak").textContent = state.streak;
       document.getElementById("statWins").textContent = state.wins;
       document.getElementById("statTries").textContent = `${attempts.length}/${MAX_TRIES}`;
@@ -900,7 +1801,7 @@
         )
         .join("\n");
 
-      const text = `Clinical Puzzle (${currentMode === "daily" ? "Kunlik" : "Mashq"}) — ${statusLine}\n${emojiRows}`;
+      const text = `Clinical Puzzle (${getCategoryTitle(selectedCategory)}) — ${statusLine}\n${emojiRows}`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast("Natija nusxalandi!"));
@@ -921,11 +1822,12 @@
 
     function updateDropdown() {
       const q = inputEl.value.trim().toLowerCase();
-      const matches = DRUGS.filter((d) => {
+      const searchPool = DRUGS;
+      const matches = searchPool.filter((d) => {
         if (!q) return true;
         if (d.inn.toLowerCase().includes(q)) return true;
         return d.aliases.some((al) => al.toLowerCase().includes(q));
-      }).slice(0, 7);
+      }).slice(0, 8);
 
       if (!matches.length) {
         closeDropdown();
@@ -936,7 +1838,7 @@
         .map((d) => {
           const al = d.aliases[0] ? ` (${d.aliases[0]})` : "";
           return `
-            <div class="drop-item" onmousedown="selectDrug('${d.inn}')">
+            <div class="drop-item" onmousedown="selectDrug('${d.inn.replace(/'/g, "\\'")}')">
               <strong>${d.inn}${al}</strong>
               <span>${d.group}</span>
             </div>
@@ -970,7 +1872,10 @@
       }
     });
 
-    setMode("daily");
+    openCategoriesView();
   </script>
 </body>
 </html>
+
+        
+ 
