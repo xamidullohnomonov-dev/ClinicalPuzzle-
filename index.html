@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clinical Puzzle — Klinik Dori Jumboqi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.18);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.18);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #04101f;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: center;
+      min-width: 58px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .stat-pill span {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(14, 165, 233, 0.16);
+      color: #e0f2fe;
+      border-color: rgba(14, 165, 233, 0.55);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .clues-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .clues-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .clue-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .clue-box .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .clue-box .val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .clue-box.locked .val {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03150e;
+    }
+
+    .dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 30;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .dropdown.open {
+      display: block;
+    }
+
+    .drop-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drop-item:last-child {
+      border-bottom: none;
+    }
+
+    .drop-item:hover {
+      background: rgba(14, 165, 233, 0.14);
+    }
+
+    .drop-item strong {
+      font-size: 14px;
+    }
+
+    .drop-item span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .attempt-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .attempt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .attempt-name {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .badge.match {
+      background: var(--green-bg);
+      color: #86efac;
+    }
+
+    .badge.partial {
+      background: var(--yellow-bg);
+      color: #fde047;
+    }
+
+    .badge.miss {
+      background: var(--red-bg);
+      color: #fca5a5;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .chip.match {
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #dcfce7;
+    }
+
+    .chip.partial {
+      background: var(--yellow-bg);
+      border-color: rgba(234, 179, 8, 0.4);
+      color: #fef9c3;
+    }
+
+    .chip.miss {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fee2e2;
+    }
+
+    .result-box {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .result-box.win {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(14, 165, 233, 0.12));
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .result-box.lose {
+      background: linear-gradient(145deg, rgba(239, 68, 68, 0.16), rgba(30, 41, 59, 0.6));
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .result-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .clinical-note {
+      background: rgba(11, 17, 32, 0.72);
+      border-left: 3px solid var(--accent-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin: 10px 0 12px;
+      color: #e2e8f0;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">CP</div>
+        <div>
+          <h1>Clinical Puzzle</h1>
+          <p>Klinik ishoralar orqali dorini top</p>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill">
+          <strong id="statStreak">0</strong>
+          <span>Seriya</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="statWins">0</strong>
+          <span>Yutuq</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="statTries">0/6</strong>
+          <span>Urinish</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="mode-btn active" id="modeDailyBtn" onclick="setMode('daily')">
+        📅 Kunlik jumboq
+      </button>
+      <button class="mode-btn" id="modePracticeBtn" onclick="setMode('practice')">
+        🧪 Mashq rejimi
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Klinik ishoralar (har xatoda yangi ishora ochiladi)</div>
+      <div class="clues-grid" id="cluesGrid"></div>
+    </div>
+
+    <div class="card" id="guessCard">
+      <div class="card-title">Dori nomini kiriting (INN yoki savdo nomi)</div>
+      <div class="search-wrap">
+        <div class="input-row">
+          <input
+            type="text"
+            id="drugInput"
+            placeholder="Masalan: Metformin, Enalapril, No-shpa..."
+            autocomplete="off"
+          />
+          <button class="btn" id="submitBtn" onclick="submitGuess()">Tekshir</button>
+        </div>
+        <div class="dropdown" id="dropdown"></div>
+      </div>
+    </div>
+
+    <div id="resultContainer"></div>
+
+    <div class="card" id="historyCard" style="display: none;">
+      <div class="card-title">Urinishlar tahlili</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const DRUGS = [
+      {
+        id: "enalapril",
+        inn: "Enalapril",
+        aliases: ["Enap", "Berlipril", "Renitec"],
+        group: "AAF ingibitori",
+        mechanism: "Angiotenzin aylantiruvchi fermentni bloklaydi",
+        indication: "Arterial gipertoniya va yurak yetishmovchiligi",
+        form: "Tabletka",
+        highlight: "Quruq yo‘tal chaqirishi mumkin; homiladorlikda taqiqlangan",
+        note: "Enalapril (AAF ingibitori) gipertoniya va surunkali yurak yetishmovchiligida asosiy preparatlardan biridir. Bradikinin to‘planishi sababli quruq yo‘tal kuzatilishi mumkin; homiladorlikda teratogen ta’sir sababli qo‘llanilmaydi."
+      },
+      {
+        id: "metformin",
+        inn: "Metformin",
+        aliases: ["Siofor", "Glucophage", "Bagomet"],
+        group: "Biguanid",
+        mechanism: "Jigarda glyukoneogenezni kamaytiradi va insulin sezgirligini oshiradi",
+        indication: "2-tip qandli diabet",
+        form: "Tabletka",
+        highlight: "Vazn orttirmaydi; buyrak yetishmovchiligida ehtiyotkorlik talab etadi",
+        note: "Metformin 2-tip qandli diabetda birinchi qator dori hisoblanadi. Laktatsidoz xavfi sababli og‘ir buyrak yetishmovchiligida va kontrastli tekshiruvlardan oldin/keyin ehtiyotkorlik bilan baholanadi."
+      },
+      {
+        id: "drotaverin",
+        inn: "Drotaverin",
+        aliases: ["No-shpa", "Drotaverine"],
+        group: "Miotrop spazmolitik",
+        mechanism: "Fosfodiesteraza-IV ni ingibitsiya qilib, silliq mushaklarni bo‘shashtiradi",
+        indication: "Silliq mushak spazmlari (o‘t pufagi, buyrak sanchig‘i, dismenoreya)",
+        form: "Tabletka / In’yeksiya",
+        highlight: "Antixolinergik ta’siri yo‘q; silliq mushaklarga bevosita ta’sir qiladi",
+        note: "Drotaverin silliq mushak hujayralarida cAMP darajasini oshirib spazmni kamaytiradi. U markaziy nerv tizimiga va M-xolinoretseptorlarga ta’sir qilmaydi."
+      },
+      {
+        id: "amoxicillin",
+        inn: "Amoksitsillin",
+        aliases: ["Flemoxin", "Amoxil", "Hiconcil"],
+        group: "Penitsillin (beta-laktam)",
+        mechanism: "Hujayra devori sintezi uchun zarur PBP oqsillariga bog‘lanadi",
+        indication: "Bakterial infektsiyalar (LOR, nafas yo‘llari, H. pylori sxemalari)",
+        form: "Kapsula / Suspenziya / Tabletka",
+        highlight: "Bakteritsid ta’sirli; penitsillin allergiyasida ehtiyotkorlik talab qiladi",
+        note: "Amoksitsillin keng spektrli yarim sintetik penitsillin bo‘lib, bakteritsid ta’sir ko‘rsatadi. Beta-laktamaza ishlab chiqaruvchi shtammlarga qarshi klavulan kislota bilan birga qo‘llanadi."
+      },
+      {
+        id: "azithromycin",
+        inn: "Azitromitsin",
+        aliases: ["Sumamed", "Azitrox", "Zithromax"],
+        group: "Makrolid antibiotik",
+        mechanism: "Bakteriya 50S ribosoma subbirligiga bog‘lanib, oqsil sintezini to‘xtatadi",
+        indication: "Nafas yo‘llari, teri va atipik infektsiyalar",
+        form: "Tabletka / Kapsula / Suspenziya",
+        highlight: "To‘qimalarda uzoq saqlanadi; qisqa kurslarda qo‘llanishi mumkin",
+        note: "Azitromitsin makrolidlar guruhiga kiradi va yarim chiqarilish davri uzunligi bilan ajralib turadi. QT intervalini uzaytirish ehtimoli tufayli aritmiya xavfi bor bemorlarda diqqat bilan qo‘llanadi."
+      },
+      {
+        id: "omeprazole",
+        inn: "Omeprazol",
+        aliases: ["Omez", "Losek", "Ultop"],
+        group: "Proton pompa ingibitori (PPI)",
+        mechanism: "Me’da parietal hujayralaridagi H+/K+-ATFaza fermentini bloklaydi",
+        indication: "GERB, me’da va o‘n ikki barmoq ichak yarasi, NSAID gastropatiya profilaktikasi",
+        form: "Kapsula / Tabletka",
+        highlight: "Kislota sekretsiyasini kuchli kamaytiradi; odatda ovqatdan oldin ichiladi",
+        note: "Omeprazol me’da shirasidagi kislota ishlab chiqarilishini samarali pasaytiradi. Uzoq muddat qo‘llanganda magniy va B12 darajasi hamda suyak zichligiga e’tibor qaratiladi."
+      },
+      {
+        id: "ibuprofen",
+        inn: "Ibuprofen",
+        aliases: ["Nurofen", "Ibufen", "Mig"],
+        group: "Nosteroid yallig‘lanishga qarshi vosita (NSQY)",
+        mechanism: "Siklooksigenaza (COX-1 va COX-2) fermentlarini ingibitsiya qilib, prostaglandin sintezini kamaytiradi",
+        indication: "Og‘riq, isitma va yallig‘lanish",
+        form: "Tabletka / Suspenziya / Gel",
+        highlight: "Analgetik, antipiretik va yallig‘lanishga qarshi ta’sirga ega",
+        note: "Ibuprofen eng ko‘p qo‘llaniladigan NSQY preparatlaridan biridir. Oshqozon-ichak shilliq qavatini ta’sirlantirishi mumkinligi sababli ovqatdan keyin yoki himoya choralari bilan tavsiya etiladi."
+      },
+      {
+        id: "atorvastatin",
+        inn: "Atorvastatin",
+        aliases: ["Liprimar", "Atoris", "Torvacard"],
+        group: "Statin (GMD-KoA reduktaza ingibitori)",
+        mechanism: "Jigarda xolesterin sintezining tezlikni belgilovchi fermentini bloklaydi",
+        indication: "Dislipidemiya va yurak-qon tomir kasalliklari profilaktikasi",
+        form: "Tabletka",
+        highlight: "LDL (‘yomon’ xolesterin) ni sezilarli pasaytiradi; mushak og‘rig‘i (mialgiya) kuzatilishi mumkin",
+        note: "Atorvastatin lipid profilini yaxshilash va aterosklerotik asoratlar xavfini kamaytirishda qo‘llaniladi. Mushaklarda og‘riq yoki kuchsizlik bo‘lsa, shifokor ko‘rigi va KFK nazorati muhim."
+      },
+      {
+        id: "losartan",
+        inn: "Losartan",
+        aliases: ["Lorista", "Cozaar", "Losap"],
+        group: "ARB (Angiotenzin II retseptorlari blokatori)",
+        mechanism: "AT1 retseptorlarini bloklab, vazokonstriksiya va aldosteron ajralishini kamaytiradi",
+        indication: "Arterial gipertoniya va diabetik nefropatiya",
+        form: "Tabletka",
+        highlight: "AAF ingibitorlariga nisbatan quruq yo‘tal kamroq uchraydi; homiladorlikda mumkin emas",
+        note: "Losartan renin-angiotenzin tizimiga AT1 retseptorlari orqali ta’sir qiladi. AAF ingibitorlarida yo‘tal kuzatilgan bemorlarda ko‘pincha muqobil variant sifatida tanlanadi."
+      },
+      {
+        id: "bisoprolol",
+        inn: "Bisoprolol",
+        aliases: ["Concor", "Biprol", "Coronal"],
+        group: "Selektiv beta-1 adrenoblokator",
+        mechanism: "Yurakdagi beta-1 retseptorlarni tanlab bloklab, yurak urish soni va ish yukini kamaytiradi",
+        indication: "Arterial gipertoniya, stenokardiya va surunkali yurak yetishmovchiligi",
+        form: "Tabletka",
+        highlight: "Yurak urishini (pulsni) sekinlashtiradi; keskin to‘xtatish tavsiya etilmaydi",
+        note: "Bisoprolol yurakdagi beta-1 retseptorlarga yuqori selektivlikka ega. Preparatni birdan to‘xtatish ‘rebound’ (qaytalanish) effekti — taxikardiya yoki og‘riq xurujiga olib kelishi mumkin."
+      },
+      {
+        id: "furosemide",
+        inn: "Furosemid",
+        aliases: ["Lasix", "Furosemide"],
+        group: "Halqali diuretik",
+        mechanism: "Genle halqasining qalin ko‘tariluvchi qismida Na+/K+/2Cl- kotransporterini bloklaydi",
+        indication: "Og‘ir shishlar, o‘tkir yurak yetishmovchiligi va o‘pka shishi",
+        form: "Tabletka / In’yeksiya",
+        highlight: "Tez va kuchli siydik haydovchi ta’sirga ega; kaliy yo‘qotilishiga olib kelishi mumkin",
+        note: "Furosemid kuchli halqali diuretik bo‘lib, shoshilinch holatlarda va rezistent shishlarda qo‘llaniladi. Elektrolitlar (ayniqsa kaliy va natriy) hamda suyuqlik balansini nazorat qilish zarur."
+      },
+      {
+        id: "paracetamol",
+        inn: "Paratsetamol",
+        aliases: ["Efferalgan", "Panadol", "Asetaminofen"],
+        group: "Analgetik-antipiretik",
+        mechanism: "Markaziy nerv tizimida prostaglandin sintezini susaytiradi",
+        indication: "Isitma va yengil-o‘rtacha og‘riq",
+        form: "Tabletka / Suspenziya / Suppazitoriya",
+        highlight: "Yallig‘lanishga qarshi ta’siri kuchsiz; yuqori dozalarda jigar uchun toksik",
+        note: "Paratsetamol isitma tushirish va og‘riqni kamaytirishda keng qo‘llaniladi. Sutkalik maksimal dozadan oshirish og‘ir gepatotoksiklikka sabab bo‘lishi mumkin."
+      }
+    ];
+
+    const MAX_TRIES = 6;
+    const STORAGE_KEY = "clinical_puzzle_state_v1";
+
+    let state = loadState();
+    let currentMode = "daily";
+    let activeTarget = null;
+    let gameStatus = "playing"; // playing | won | lost
+    let attempts = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { streak: 0, wins: 0, dailySolvedDate: null, dailyAttempts: [], dailyStatus: "playing" };
+        return JSON.parse(raw);
+      } catch {
+        return { streak: 0, wins: 0, dailySolvedDate: null, dailyAttempts: [], dailyStatus: "playing" };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getDailyDrug() {
+      const key = getTodayKey();
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      }
+      return DRUGS[hash % DRUGS.length];
+    }
+
+    function pickRandomDrug(excludeId = null) {
+      const pool = excludeId ? DRUGS.filter((d) => d.id !== excludeId) : DRUGS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeDailyBtn").classList.toggle("active", mode === "daily");
+      document.getElementById("modePracticeBtn").classList.toggle("active", mode === "practice");
+
+      if (mode === "daily") {
+        activeTarget = getDailyDrug();
+        const today = getTodayKey();
+        if (state.dailyDate === today) {
+          attempts = state.dailyAttempts || [];
+          gameStatus = state.dailyStatus || "playing";
+        } else {
+          attempts = [];
+          gameStatus = "playing";
+          state.dailyDate = today;
+          state.dailyAttempts = [];
+          state.dailyStatus = "playing";
+          saveState();
+        }
+      } else {
+        activeTarget = pickRandomDrug(activeTarget ? activeTarget.id : null);
+        attempts = [];
+        gameStatus = "playing";
+      }
+
+      document.getElementById("drugInput").value = "";
+      renderAll();
+    }
+
+    function getUnlockedClueCount() {
+      if (gameStatus !== "playing") return 5;
+      return Math.min(5, 2 + attempts.length);
+    }
+
+    function renderClues() {
+      const unlocked = getUnlockedClueCount();
+      const clues = [
+        { label: "1. Farmakologik guruh", val: activeTarget.group },
+        { label: "2. Asosiy qo‘llanilishi", val: activeTarget.indication },
+        { label: "3. Ta’sir mexanizmi", val: activeTarget.mechanism },
+        { label: "4. Chiqarilish shakli", val: activeTarget.form },
+        { label: "5. Muhim klinik xususiyat", val: activeTarget.highlight }
+      ];
+
+      const grid = document.getElementById("cluesGrid");
+      grid.innerHTML = clues
+        .map((c, idx) => {
+          const isOpen = idx < unlocked;
+          return `
+            <div class="clue-box ${isOpen ? "" : "locked"}">
+              <div class="label">${c.label}</div>
+              <div class="val">${isOpen ? c.val : "Keyingi urinishda ochiladi"}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function compareField(guessVal, targetVal) {
+      const a = guessVal.toLowerCase().trim();
+      const b = targetVal.toLowerCase().trim();
+      if (a === b) return "match";
+      const wordsA = a.split(/[^a-z0-9а-яёўқғҳ’']+/).filter((w) => w.length > 3);
+      const wordsB = b.split(/[^a-z0-9а-яёўқғҳ’']+/).filter((w) => w.length > 3);
+      const overlap = wordsA.some((w) => wordsB.includes(w));
+      return overlap ? "partial" : "miss";
+    }
+
+    function evaluateGuess(drug) {
+      const isExact = drug.id === activeTarget.id;
+      const fields = [
+        { label: "Guruh", status: compareField(drug.group, activeTarget.group), val: drug.group },
+        { label: "Qo‘llash", status: compareField(drug.indication, activeTarget.indication), val: drug.indication },
+        { label: "Mexanizm", status: compareField(drug.mechanism, activeTarget.mechanism), val: drug.mechanism },
+        { label: "Shakl", status: compareField(drug.form, activeTarget.form), val: drug.form }
+      ];
+      return { drug, isExact, fields };
+    }
+
+    function findDrugByInput(text) {
+      const q = text.trim().toLowerCase();
+      if (!q) return null;
+      return DRUGS.find((d) => {
+        if (d.inn.toLowerCase() === q) return true;
+        return d.aliases.some((al) => al.toLowerCase() === q);
+      });
+    }
+
+    function submitGuess() {
+      if (gameStatus !== "playing") return;
+      const input = document.getElementById("drugInput");
+      const matched = findDrugByInput(input.value);
+
+      if (!matched) {
+        showToast("Ro‘yxatdagi dori nomini tanlang yoki to‘g‘ri kiriting");
+        return;
+      }
+
+      if (attempts.some((a) => a.drug.id === matched.id)) {
+        showToast("Bu dorini allaqachon kiritdingiz");
+        return;
+      }
+
+      const evaluated = evaluateGuess(matched);
+      attempts.push(evaluated);
+      input.value = "";
+      closeDropdown();
+
+      if (evaluated.isExact) {
+        gameStatus = "won";
+        state.wins += 1;
+        state.streak += 1;
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      } else if (attempts.length >= MAX_TRIES) {
+        gameStatus = "lost";
+        state.streak = 0;
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+      } else {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+      }
+
+      if (currentMode === "daily") {
+        state.dailyDate = getTodayKey();
+        state.dailyAttempts = attempts;
+        state.dailyStatus = gameStatus;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderResult() {
+      const container = document.getElementById("resultContainer");
+      const guessCard = document.getElementById("guessCard");
+
+      if (gameStatus === "playing") {
+        container.innerHTML = "";
+        guessCard.style.display = "block";
+        document.getElementById("drugInput").disabled = false;
+        document.getElementById("submitBtn").disabled = false;
+        return;
+      }
+
+      guessCard.style.display = "none";
+      const won = gameStatus === "won";
+      const aliasesText = activeTarget.aliases.length ? ` (${activeTarget.aliases.join(", ")})` : "";
+
+      container.innerHTML = `
+        <div class="result-box ${won ? "win" : "lose"}">
+          <div class="result-title">
+            ${won ? `🎉 Topildi! (${attempts.length}/${MAX_TRIES} urinish)` : "📌 Urinishlar tugadi"}
+          </div>
+          <div>
+            Yashirin dori: <strong>${activeTarget.inn}</strong>${aliasesText} — <span style="color:#cbd5e1">${activeTarget.group}</span>
+          </div>
+          <div class="clinical-note">
+            <strong>Klinik eslatma:</strong> ${activeTarget.note}
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-green" onclick="shareResult()">📤 Natijani ulashish</button>
+            <button class="btn btn-secondary" onclick="setMode('practice')">🧪 Yangi mashq dorisi</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const card = document.getElementById("historyCard");
+      const list = document.getElementById("historyList");
+      if (!attempts.length) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      list.innerHTML = attempts
+        .slice()
+        .reverse()
+        .map((item, revIdx) => {
+          const num = attempts.length - revIdx;
+          const badgeClass = item.isExact ? "match" : "miss";
+          const badgeText = item.isExact ? "To‘g‘ri" : `#${num} urinish`;
+          const aliasLabel = item.drug.aliases[0] ? ` / ${item.drug.aliases[0]}` : "";
+          return `
+            <div class="attempt-item">
+              <div class="attempt-head">
+                <div class="attempt-name">${item.drug.inn}${aliasLabel}</div>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="chips">
+                ${item.fields
+                  .map((f) => `<span class="chip ${f.status}">${f.label}: ${f.status === "match" ? "Mos" : f.status === "partial" ? "Qisman" : "Farqli"}</span>`)
+                  .join("")}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderStats() {
+      document.getElementById("statStreak").textContent = state.streak;
+      document.getElementById("statWins").textContent = state.wins;
+      document.getElementById("statTries").textContent = `${attempts.length}/${MAX_TRIES}`;
+    }
+
+    function renderAll() {
+      renderStats();
+      renderClues();
+      renderResult();
+      renderHistory();
+    }
+
+    function shareResult() {
+      const statusLine = gameStatus === "won" ? `${attempts.length}/${MAX_TRIES} urinishda topildi` : `Topilmadi (${MAX_TRIES}/${MAX_TRIES})`;
+      const emojiRows = attempts
+        .map((a) =>
+          a.fields
+            .map((f) => (f.status === "match" ? "🟩" : f.status === "partial" ? "🟨" : "🟥"))
+            .join("")
+        )
+        .join("\n");
+
+      const text = `Clinical Puzzle (${currentMode === "daily" ? "Kunlik" : "Mashq"}) — ${statusLine}\n${emojiRows}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Natija nusxalandi!"));
+      } else {
+        showToast(text.replace(/\n/g, " | "));
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    const inputEl = document.getElementById("drugInput");
+    const dropEl = document.getElementById("dropdown");
+
+    function updateDropdown() {
+      const q = inputEl.value.trim().toLowerCase();
+      const matches = DRUGS.filter((d) => {
+        if (!q) return true;
+        if (d.inn.toLowerCase().includes(q)) return true;
+        return d.aliases.some((al) => al.toLowerCase().includes(q));
+      }).slice(0, 7);
+
+      if (!matches.length) {
+        closeDropdown();
+        return;
+      }
+
+      dropEl.innerHTML = matches
+        .map((d) => {
+          const al = d.aliases[0] ? ` (${d.aliases[0]})` : "";
+          return `
+            <div class="drop-item" onmousedown="selectDrug('${d.inn}')">
+              <strong>${d.inn}${al}</strong>
+              <span>${d.group}</span>
+            </div>
+          `;
+        })
+        .join("");
+      dropEl.classList.add("open");
+    }
+
+    function selectDrug(innName) {
+      inputEl.value = innName;
+      closeDropdown();
+      submitGuess();
+    }
+
+    function closeDropdown() {
+      dropEl.classList.remove("open");
+    }
+
+    inputEl.addEventListener("input", updateDropdown);
+    inputEl.addEventListener("focus", updateDropdown);
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitGuess();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        closeDropdown();
+      }
+    });
+
+    setMode("daily");
+  </script>
+</body>
+</html>
